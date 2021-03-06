@@ -16,7 +16,7 @@ dados <- function(url) {
     read.csv() %>% 
     data.frame() %>% 
     filter(baseCalculo == 0,
-           IndicadorDetalhe == "Média do ano" | IndicadorDetalhe == "null") %>% 
+           IndicadorDetalhe == "Fim do ano" | IndicadorDetalhe == "null") %>% 
     transmute(
       data = as.Date(Data),
       ref = ymd(paste(DataReferencia, "-01-01")),
