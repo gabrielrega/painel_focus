@@ -1,0 +1,12 @@
+name: painel_focus
+title: painel_focus
+username:
+account: gabrielrega
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 3623706
+bundleId: 4219459
+url: https://gabrielrega.shinyapps.io/painel_focus/
+when: 1613251347.56282
+asMultiple: FALSE
+asStatic: FALSE
