@@ -53,7 +53,7 @@ server <- function(input, output) {
         
         # PIB Anual
         
-        url2 <- "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?$top=10&$filter=Indicador%20eq%20'PIB%20Total'&$orderby=Data%20desc&$format=text/csv"
+        url2 <- "pib.csv"
         
         df2 <- url2 %>% 
             read.csv() %>% 
@@ -76,7 +76,7 @@ server <- function(input, output) {
 
     output$plotRate <- renderPlot({
     
-        url <- "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?$top=10&$filter=Indicador%20eq%20'Taxa%20de%20c%C3%A2mbio'&$orderby=Data%20desc&$format=text/csv"
+        url <- "cambio.csv"
         cambio <- dados(url)
         grafico(cambio, "Câmbio ao fim do ano")
     
@@ -84,7 +84,7 @@ server <- function(input, output) {
     
     output$plotIPCA <- renderPlot({
         
-        url <- "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?$top=10&$filter=Indicador%20eq%20'IPCA'&$orderby=Data%20desc&$format=text/csv"
+        url <- "ipca.csv"
         ipca <- dados(url)
         grafico(ipca, "IPCA")
         
@@ -92,7 +92,7 @@ server <- function(input, output) {
     
     output$plotSELIC <- renderPlot({
         
-        url <- "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?$top=10&$filter=Indicador%20eq%20'Meta%20para%20taxa%20over-selic'&$orderby=Data%20desc&$format=text/csv"
+        url <- "selic.csv"
         selic <- dados(url)
         grafico(selic, "SELIC ao fim do ano")
         

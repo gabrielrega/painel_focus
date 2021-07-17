@@ -5,8 +5,8 @@ account: gabrielrega
 server: shinyapps.io
 hostUrl: https://api.shinyapps.io/v1
 appId: 3623706
-bundleId: 4309807
+bundleId: 4829644
 url: https://gabrielrega.shinyapps.io/painel_focus/
-when: 1615060114.0031
+when: 1626547231.63484
 asMultiple: FALSE
 asStatic: FALSE
