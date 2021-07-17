@@ -20,18 +20,14 @@ jobs:
   
   Shiny-Doc-Update:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        r-version: [4.0.2]
 
     steps:
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - uses: actions/checkout@v2
 
-      - name: Set up R ${{ matrix.r-version }}
-        uses: r-lib/actions/setup-R@v1
+      - uses: r-lib/actions/setup-r@master
         with:
-          r-version: ${{ matrix.r-version }}
+            r-version: '4.0.2'
 
       - name: Setting up pandoc for Rmd docs
         uses: r-lib/actions/setup-pandoc@v1
