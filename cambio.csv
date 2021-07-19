@@ -1,0 +1,11 @@
+Indicador,IndicadorDetalhe,Data,DataReferencia,Media,Mediana,DesvioPadrao,CoeficienteVariacao,Minimo,Maximo,numeroRespondentes,baseCalculo
+Taxa de câmbio,Fim do ano,2021-07-09,2022,"5,16","5,2","0,29","5,53","4,45",6,108,0
+Taxa de câmbio,Fim do ano,2021-07-09,2021,"5,06","5,05","0,2","3,91","4,5","5,53",111,0
+Taxa de câmbio,Fim do ano,2021-07-09,2024,5,5,"0,4","8,06",4,"5,93",75,0
+Taxa de câmbio,Fim do ano,2021-07-09,2023,"5,03",5,"0,33","6,61","4,15","5,8",78,0
+Taxa de câmbio,Fim do ano,2021-07-09,2025,"4,99",5,"0,48","9,69","3,75","6,14",72,0
+Taxa de câmbio,Fim do ano,2021-07-09,2022,"5,17","5,2","0,27","5,31","4,51",6,39,1
+Taxa de câmbio,Fim do ano,2021-07-09,2021,"5,05","5,07","0,18","3,47","4,6","5,4",40,1
+Taxa de câmbio,Fim do ano,2021-07-09,2024,"4,96",5,"0,36","7,3","4,11","5,75",26,1
+Taxa de câmbio,Fim do ano,2021-07-09,2023,"4,99",5,"0,31","6,29","4,32","5,7",27,1
+Taxa de câmbio,Fim do ano,2021-07-09,2025,"4,95",5,"0,46","9,33","3,81","5,85",24,1
