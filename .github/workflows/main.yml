@@ -31,7 +31,15 @@ jobs:
 
       - name: Setting up pandoc for Rmd docs
         uses: r-lib/actions/setup-pandoc@v1
-      
+           
+      - name: Install dependencies
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          install.packages(c("rsconnect", "dplyr", "ggplot2",
+          "tidyr", "leaflet", "lubridate",
+          "shiny", "rmarkdown"))
+        shell: Rscript {0}
+  
       - name: Cache R packages
         id: cache
         uses: actions/cache@v2
@@ -40,18 +48,10 @@ jobs:
           key: ${{ runner.os }}-shinydoc
           restore-keys: |
             ${{ runner.os }}-
-        
-      - name: Install dependencies
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: |
-          install.packages(c("rsconnect", "dplyr", "ggplot2",
-          "tidyr", "leaflet", "lubridate",
-          "shiny", "rmarkdown"))
-        shell: Rscript {0}
       
       - name: Updating data and cleaning 
         run: |
-          source('atualiza_dados.R')
+          source('./atualiza_dados.R')
         shell: Rscript {0}
       
       - name: Connect to Shiny
