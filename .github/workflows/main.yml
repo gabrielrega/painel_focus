@@ -35,9 +35,7 @@ jobs:
       - name: Install dependencies
         #if: steps.cache.outputs.cache-hit != 'true'
         run: |
-          install.packages(c("rsconnect", "dplyr", "ggplot2",
-          "tidyr", "leaflet", "lubridate",
-          "shiny", "rmarkdown"))
+          install.packages(c("rsconnect", "dplyr", "ggplot2", "tidyr", "lubridate", "shiny", "rmarkdown"))
         shell: Rscript {0}
   
       - name: Cache R packages
@@ -52,8 +50,6 @@ jobs:
       - name: Updating data and cleaning 
         run: |
           source('atualiza_dados.R')
-
-          
         shell: Rscript {0}
       
       - name: Connect to Shiny
@@ -65,9 +61,9 @@ jobs:
         run: |
           shiny_token = Sys.getenv("SHINY_TOKEN")
           shiny_secret = Sys.getenv("SHINY_SECRET")
-          rsconnect::setAccountInfo(name='gabrielrega', token=shiny_token, secret=shiny_secret)
+          setAccountInfo(name='gabrielrega', token=shiny_token, secret=shiny_secret)
         shell: Rscript {0}
         
       - name: Uploading to shinyapps.io
-        run: rsconnect::deployApp()
+        run: deployApp()
         shell: Rscript {0}
