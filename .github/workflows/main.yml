@@ -51,7 +51,7 @@ jobs:
       
       - name: Updating data and cleaning 
         run: |
-          source('./atualiza_dados.R')
+          source('./usr/bin/git/atualiza_dados.R')
         shell: Rscript {0}
       
       - name: Connect to Shiny
