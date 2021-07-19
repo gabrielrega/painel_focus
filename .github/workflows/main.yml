@@ -59,7 +59,7 @@ jobs:
           SHINY_TOKEN: ${{ secrets.SHINY_TOKEN }}
           SHINY_SECRET: ${{ secrets.SHINY_SECRET }}
         run: |
-          install.packages(c("curl","libcurl","rsconnect")
+          install.packages(c("curl","libcurl","rsconnect"))
           shiny_token = Sys.getenv("SHINY_TOKEN")
           shiny_secret = Sys.getenv("SHINY_SECRET")
           rsconnect::setAccountInfo(name='gabrielrega', token=shiny_token, secret=shiny_secret)
