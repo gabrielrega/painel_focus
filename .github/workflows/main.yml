@@ -1,0 +1,74 @@
+# This is a basic workflow to help you get started with Actions
+
+name: Atualiza-Dados
+
+# Controls when the workflow will run
+on:
+  # Triggers the workflow on push or pull request events but only for the master branch
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+  schedule:
+    - cron: '0 12 */1 * 1'
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+jobs:
+  
+  Shiny-Doc-Update:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
+      - uses: actions/checkout@v2
+
+      - uses: r-lib/actions/setup-r@master
+        with:
+            r-version: '4.0.2'
+
+      - name: Setting up pandoc for Rmd docs
+        uses: r-lib/actions/setup-pandoc@v1
+           
+      - name: Install dependencies
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          install.packages(c("rsconnect", "dplyr", "ggplot2",
+          "tidyr", "leaflet", "lubridate",
+          "shiny", "rmarkdown"))
+        shell: Rscript {0}
+  
+      - name: Cache R packages
+        id: cache
+        uses: actions/cache@v2
+        with:
+          path: ${{ env.R_LIBS_USER }}
+          key: ${{ runner.os }}-shinydoc
+          restore-keys: |
+            ${{ runner.os }}-
+      
+      - name: Updating data and cleaning 
+        run: |
+          source('/usr/local/bin/atualiza_dados.R')
+          source('/home/runner/work/atualiza_dados.R')
+          source('$GITHUB_WORKSPACE/atualiza_dados.R')
+          
+        shell: Rscript {0}
+      
+      - name: Connect to Shiny
+        env:
+          # set as environment variables, don't worry they will 
+          # never be printed/echoed in logs
+          SHINY_TOKEN: ${{ secrets.SHINY_TOKEN }}
+          SHINY_SECRET: ${{ secrets.SHINY_SECRET }}
+        run: |
+          shiny_token = Sys.getenv("SHINY_TOKEN")
+          shiny_secret = Sys.getenv("SHINY_SECRET")
+          rsconnect::setAccountInfo(name='gabrielrega', token=shiny_token, secret=shiny_secret)
+        shell: Rscript {0}
+        
+      - name: Uploading to shinyapps.io
+        run: rsconnect::deployApp()
+        shell: Rscript {0}
