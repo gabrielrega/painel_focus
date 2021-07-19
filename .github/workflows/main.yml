@@ -34,7 +34,7 @@ jobs:
       
       - name: Install libcurl on Ubuntu
         run: |
-          apt-get libcurl4-openssl-dev
+          apt-get install libcurl4-openssl-dev
         shell: bash
       
       - name: Install dependencies
