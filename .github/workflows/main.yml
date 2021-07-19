@@ -61,9 +61,9 @@ jobs:
         run: |
           shiny_token = Sys.getenv("SHINY_TOKEN")
           shiny_secret = Sys.getenv("SHINY_SECRET")
-          setAccountInfo(name='gabrielrega', token=shiny_token, secret=shiny_secret)
+          rsconnect::setAccountInfo(name='gabrielrega', token=shiny_token, secret=shiny_secret)
         shell: Rscript {0}
         
       - name: Uploading to shinyapps.io
-        run: deployApp()
+        run: rsconnect::deployApp()
         shell: Rscript {0}
