@@ -35,7 +35,7 @@ jobs:
       - name: Install dependencies
         #if: steps.cache.outputs.cache-hit != 'true'
         run: |
-          install.packages(c("rsconnect", "dplyr", "ggplot2", "tidyr", "lubridate", "shiny", "rmarkdown"))
+          install.packages(c("libcurl", "rsconnect", "dplyr", "ggplot2", "tidyr", "lubridate", "shiny", "rmarkdown"))
         shell: Rscript {0}
   
       - name: Cache R packages
