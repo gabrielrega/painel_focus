@@ -31,11 +31,16 @@ jobs:
 
       - name: Setting up pandoc for Rmd docs
         uses: r-lib/actions/setup-pandoc@v1
-           
+      
+      - name: Install libcurl on Ubuntu
+        run: |
+          apt-get libcurl4-openssl-dev
+        shell: bash
+      
       - name: Install dependencies
         #if: steps.cache.outputs.cache-hit != 'true'
         run: |
-          install.packages(c("libcurl", "rsconnect", "dplyr", "ggplot2", "tidyr", "lubridate", "shiny", "rmarkdown"))
+          install.packages(c("curl", "rsconnect", "dplyr", "ggplot2", "tidyr", "lubridate", "shiny", "rmarkdown"))
         shell: Rscript {0}
   
       - name: Cache R packages
@@ -59,7 +64,7 @@ jobs:
           SHINY_TOKEN: ${{ secrets.SHINY_TOKEN }}
           SHINY_SECRET: ${{ secrets.SHINY_SECRET }}
         run: |
-          install.packages(c("curl","libcurl","rsconnect"))
+          
           shiny_token = Sys.getenv("SHINY_TOKEN")
           shiny_secret = Sys.getenv("SHINY_SECRET")
           rsconnect::setAccountInfo(name='gabrielrega', token=shiny_token, secret=shiny_secret)
