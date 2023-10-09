@@ -30,7 +30,7 @@ jobs:
             r-version: '4.0.2'
 
       - name: Setting up pandoc for Rmd docs
-        uses: r-lib/actions/setup-pandoc@v1
+        uses: r-lib/actions/setup-pandoc@v2
       
       - name: Install libcurl on Ubuntu
         run: |
