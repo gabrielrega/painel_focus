@@ -36,13 +36,13 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           packages: |
-            any::shiny
-            any::dplyr
-            any::ggplot2
-            any::tidyr
-            any::lubridate
-            any::rsconnect
-            any::cpp11
+            shiny
+            dplyr
+            ggplot2
+            tidyr
+            lubridate
+            rsconnect
+            cpp11
 
       - name: Baixa dados do Focus
         run: Rscript atualiza_dados.R
@@ -86,6 +86,8 @@ jobs:
             m <- jsonlite::read_json("manifest.json")
             src <- vapply(m$packages, function(p) paste(p$Source, p$Repository), "")
             print(table(src))
+            fora <- names(src)[!startsWith(src, "CRAN ")]
+            if (length(fora)) stop("Pacotes fora do CRAN no manifesto: ", toString(fora))
             unlink("manifest.json")
             rsconnect::setAccountInfo(
               name   = "gabrielrega",
