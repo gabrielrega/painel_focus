@@ -76,10 +76,17 @@ jobs:
         if: github.event_name != 'pull_request' && env.SHINY_TOKEN != '' && env.SHINY_SECRET != ''
         run: |
           Rscript -e '
-            # Os pacotes vêm de binários do RSPM; o shinyapps.io precisa de uma
-            # URL de fontes para o repositório "RSPM" registrado no manifesto.
-            options(repos = c(RSPM = "https://packagemanager.posit.co/cran/latest",
-                              CRAN = "https://cloud.r-project.org"))
+            # Os pacotes vêm de binários do Posit Package Manager, marcados como
+            # repositório "RSPM", nome que o shinyapps.io não reconhece. Apontando
+            # "CRAN" para a URL de fontes do PPM, o manifesto sai como CRAN.
+            options(repos = c(CRAN = "https://packagemanager.posit.co/cran/latest"))
+            files <- c("app.R", "gera_dado.R",
+                       "pib.csv", "cambio.csv", "ipca.csv", "selic.csv")
+            rsconnect::writeManifest(appFiles = files)
+            m <- jsonlite::read_json("manifest.json")
+            src <- vapply(m$packages, function(p) paste(p$Source, p$Repository), "")
+            print(table(src))
+            unlink("manifest.json")
             rsconnect::setAccountInfo(
               name   = "gabrielrega",
               token  = Sys.getenv("SHINY_TOKEN"),
@@ -87,8 +94,7 @@ jobs:
             )
             rsconnect::deployApp(
               appDir      = ".",
-              appFiles    = c("app.R", "gera_dado.R",
-                              "pib.csv", "cambio.csv", "ipca.csv", "selic.csv"),
+              appFiles    = files,
               appName     = "painel_focus",
               account     = "gabrielrega",
               server      = "shinyapps.io",
