@@ -6,50 +6,91 @@ on:
   pull_request:
     branches: [ master ]
   schedule:
-    - cron: '0 12 */1 * 1'
+    # Toda segunda às 12h UTC (9h em Brasília), depois da divulgação do Focus.
+    - cron: '0 12 * * 1'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
+concurrency:
+  group: atualiza-dados
+  cancel-in-progress: false
+
 jobs:
-  Shiny-Doc-Update:
+  atualiza-e-publica:
     runs-on: ubuntu-latest
+    env:
+      SHINY_TOKEN: ${{ secrets.SHINY_TOKEN }}
+      SHINY_SECRET: ${{ secrets.SHINY_SECRET }}
 
     steps:
       - uses: actions/checkout@v4
 
       - uses: r-lib/actions/setup-r@v2
         with:
-            r-version: '4.0.2'
+          r-version: 'release'
+          use-public-rspm: true
 
-      - name: Setting up pandoc for Rmd docs
-        uses: r-lib/actions/setup-pandoc@v2
-
-      - name: Install libcurl on Ubuntu
-        run: |
-          sudo apt-get install libcurl4-openssl-dev
-        shell: bash
-
-      - name: Install dependencies
-        run: |
-          install.packages(c("curl", "rsconnect", "dplyr", "ggplot2", "tidyr", "lubridate", "shiny", "rmarkdown"))
-        shell: Rscript {0}
-
-      - name: Cache R packages
-        id: cache
-        uses: actions/cache@v4
+      # Instala os pacotes (binários do Posit Package Manager) e faz cache.
+      - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          path: ${{ env.R_LIBS_USER }}
-          key: ${{ runner.os }}-shinydoc
-          restore-keys: |
-            ${{ runner.os }}-
+          packages: |
+            any::shiny
+            any::dplyr
+            any::ggplot2
+            any::tidyr
+            any::lubridate
+            any::rsconnect
 
-      - name: Updating data and cleaning 
-        run: |
-          source('atualiza_dados.R')
-        shell: Rscript {0}
+      - name: Baixa dados do Focus
+        run: Rscript atualiza_dados.R
 
-      - name: Connect to Shiny
-        env:
-          SHINY_TOKEN: ${{ secrets.SHINY_TOKEN }}
-          SHINY_SECRET: ${{ secrets.SHINY_SECRET }}
+      - name: Testa os gráficos
         run: |
-          # Add your connection/deployment commands here
+          Rscript -e '
+            suppressMessages({library(dplyr); library(lubridate); library(ggplot2)})
+            source("gera_dado.R")
+            for (f in c("pib", "cambio", "ipca", "selic")) {
+              d <- dados(paste0(f, ".csv"))
+              stopifnot(nrow(d) > 0, !anyNA(d$mediana))
+              invisible(ggplotGrob(grafico(d, f)))
+              message(f, ": ok, Focus de ", d$data[1])
+            }'
+
+      - name: Commit dos CSVs atualizados
+        if: github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pib.csv cambio.csv ipca.csv selic.csv
+          if git diff --cached --quiet; then
+            echo "Sem dados novos."
+          else
+            git commit -m "Atualiza dados do Focus ($(date -u +%Y-%m-%d))"
+            git push
+          fi
+
+      - name: Publica no shinyapps.io
+        if: github.event_name != 'pull_request' && env.SHINY_TOKEN != '' && env.SHINY_SECRET != ''
+        run: |
+          Rscript -e '
+            rsconnect::setAccountInfo(
+              name   = "gabrielrega",
+              token  = Sys.getenv("SHINY_TOKEN"),
+              secret = Sys.getenv("SHINY_SECRET")
+            )
+            rsconnect::deployApp(
+              appDir      = ".",
+              appFiles    = c("app.R", "gera_dado.R",
+                              "pib.csv", "cambio.csv", "ipca.csv", "selic.csv"),
+              appName     = "painel_focus",
+              account     = "gabrielrega",
+              server      = "shinyapps.io",
+              forceUpdate = TRUE,
+              launch.browser = FALSE
+            )'
+
+      - name: Aviso se faltar credencial do shinyapps.io
+        if: github.event_name != 'pull_request' && (env.SHINY_TOKEN == '' || env.SHINY_SECRET == '')
+        run: echo "::warning::Secrets SHINY_TOKEN/SHINY_SECRET não configurados — dados atualizados, mas o app não foi republicado."

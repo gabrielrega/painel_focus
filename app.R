@@ -53,24 +53,8 @@ server <- function(input, output) {
         
         # PIB Anual
         
-        url2 <- "pib.csv"
-        
-        df2 <- url2 %>% 
-            read.csv() %>% 
-            data.frame() %>% 
-            transmute(
-                data = as.Date(Data),
-                ref = ymd(paste(DataReferencia, "-01-01")),
-                mediana = as.numeric(gsub(",",".",Mediana)),
-                minimo = as.numeric(gsub(",",".",Minimo)),
-                maximo = as.numeric(gsub(",",".",Maximo)),
-                oneup = as.numeric(gsub(",",".",DesvioPadrao)) + mediana,
-                onedown = mediana - as.numeric(gsub(",",".",DesvioPadrao))
-            ) %>% head(5)
-        
-        #desenha graficos
-        
-        grafico(df2, "PIB Anual")
+        pib <- dados("pib.csv")
+        grafico(pib, "PIB Anual")
         
     })
 
