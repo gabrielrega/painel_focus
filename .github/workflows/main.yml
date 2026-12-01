@@ -76,6 +76,10 @@ jobs:
         if: github.event_name != 'pull_request' && env.SHINY_TOKEN != '' && env.SHINY_SECRET != ''
         run: |
           Rscript -e '
+            # Os pacotes vêm de binários do RSPM; o shinyapps.io precisa de uma
+            # URL de fontes para o repositório "RSPM" registrado no manifesto.
+            options(repos = c(RSPM = "https://packagemanager.posit.co/cran/latest",
+                              CRAN = "https://cloud.r-project.org"))
             rsconnect::setAccountInfo(
               name   = "gabrielrega",
               token  = Sys.getenv("SHINY_TOKEN"),
