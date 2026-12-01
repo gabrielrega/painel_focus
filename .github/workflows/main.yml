@@ -59,6 +59,15 @@ jobs:
               message(f, ": ok, Focus de ", d$data[1])
             }'
 
+      - name: Gera página estática
+        run: Rscript gera_pagina.R
+
+      - name: Empacota página para o GitHub Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
       - name: Commit dos CSVs atualizados
         if: github.event_name != 'pull_request'
         run: |
@@ -107,3 +116,20 @@ jobs:
       - name: Aviso se faltar credencial do shinyapps.io
         if: github.event_name != 'pull_request' && (env.SHINY_TOKEN == '' || env.SHINY_SECRET == '')
         run: echo "::warning::Secrets SHINY_TOKEN/SHINY_SECRET não configurados — dados atualizados, mas o app não foi republicado."
+
+  pages:
+    needs: atualiza-e-publica
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    # Enquanto o GitHub Pages não estiver ativado no repositório (Settings >
+    # Pages > Source: GitHub Actions), este job falha sem derrubar o workflow.
+    continue-on-error: true
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
