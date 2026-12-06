@@ -20,9 +20,6 @@ concurrency:
 jobs:
   atualiza-e-publica:
     runs-on: ubuntu-latest
-    env:
-      SHINY_TOKEN: ${{ secrets.SHINY_TOKEN }}
-      SHINY_SECRET: ${{ secrets.SHINY_SECRET }}
 
     steps:
       - uses: actions/checkout@v5
@@ -36,13 +33,9 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           packages: |
-            shiny
             dplyr
             ggplot2
-            tidyr
             lubridate
-            rsconnect
-            cpp11
 
       - name: Baixa dados do Focus
         run: Rscript atualiza_dados.R
@@ -81,49 +74,10 @@ jobs:
             git push
           fi
 
-      - name: Publica no shinyapps.io
-        if: github.event_name != 'pull_request' && env.SHINY_TOKEN != '' && env.SHINY_SECRET != ''
-        run: |
-          Rscript -e '
-            # Os pacotes vêm de binários do Posit Package Manager, marcados como
-            # repositório "RSPM", nome que o shinyapps.io não reconhece. Apontando
-            # "CRAN" para a URL de fontes do PPM, o manifesto sai como CRAN.
-            options(repos = c(CRAN = "https://packagemanager.posit.co/cran/latest"))
-            files <- c("app.R", "gera_dado.R",
-                       "pib.csv", "cambio.csv", "ipca.csv", "selic.csv")
-            rsconnect::writeManifest(appFiles = files)
-            m <- jsonlite::read_json("manifest.json")
-            src <- vapply(m$packages, function(p) paste(p$Source, p$Repository), "")
-            print(table(src))
-            fora <- names(src)[!startsWith(src, "CRAN ")]
-            if (length(fora)) stop("Pacotes fora do CRAN no manifesto: ", toString(fora))
-            unlink("manifest.json")
-            rsconnect::setAccountInfo(
-              name   = "gabrielrega",
-              token  = Sys.getenv("SHINY_TOKEN"),
-              secret = Sys.getenv("SHINY_SECRET")
-            )
-            rsconnect::deployApp(
-              appDir      = ".",
-              appFiles    = files,
-              appName     = "painel_focus",
-              account     = "gabrielrega",
-              server      = "shinyapps.io",
-              forceUpdate = TRUE,
-              launch.browser = FALSE
-            )'
-
-      - name: Aviso se faltar credencial do shinyapps.io
-        if: github.event_name != 'pull_request' && (env.SHINY_TOKEN == '' || env.SHINY_SECRET == '')
-        run: echo "::warning::Secrets SHINY_TOKEN/SHINY_SECRET não configurados — dados atualizados, mas o app não foi republicado."
-
   pages:
     needs: atualiza-e-publica
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    # Enquanto o GitHub Pages não estiver ativado no repositório (Settings >
-    # Pages > Source: GitHub Actions), este job falha sem derrubar o workflow.
-    continue-on-error: true
     permissions:
       pages: write
       id-token: write
