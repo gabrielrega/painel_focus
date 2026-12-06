@@ -40,6 +40,12 @@ jobs:
       - name: Baixa dados do Focus
         run: Rscript atualiza_dados.R
 
+      # Insumos da análise adicional (câmbio médio do ano). Se falhar, a página
+      # sai com os CSVs anteriores ou sem a seção, sem travar o resto.
+      - name: Baixa Focus mensal e Ptax (câmbio médio)
+        continue-on-error: true
+        run: Rscript atualiza_cambio_medio.R
+
       - name: Testa os gráficos
         run: |
           Rscript -e '
@@ -66,7 +72,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add pib.csv cambio.csv ipca.csv selic.csv
+          git add pib.csv cambio.csv ipca.csv selic.csv cambio_mensal.csv ptax_mensal.csv
           if git diff --cached --quiet; then
             echo "Sem dados novos."
           else

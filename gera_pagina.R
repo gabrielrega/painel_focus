@@ -10,6 +10,7 @@ suppressMessages({
   library(ggplot2)
 })
 source("gera_dado.R")
+source("gera_cambio_medio.R")
 
 saida <- "_site"
 dir.create(saida, showWarnings = FALSE)
@@ -68,6 +69,71 @@ figuras <- vapply(paineis, function(p) {
           p$cor, p$id, esc(p$titulo))
 }, "")
 
+# Analise adicional: cambio medio do ano (aprox.). Se os insumos faltarem ou
+# algo der errado, a secao some e o resto da pagina sai normalmente.
+cor_medio <- "#0e7490"
+secao_medio <- tryCatch({
+  cm <- cambio_medio()
+  g <- grafico(cm, "C\u00e2mbio m\u00e9dio do ano (aprox.)", cor_medio) + tema +
+    scale_x_date(breaks = cm$ref, labels = paste0(cm$ano, ifelse(cm$n_meses < 12, "*", ""))) +
+    theme(plot.title = element_text(colour = cor_medio)) +
+    labs(caption = paste("R$/US$ \u00b7 Focus mensal de", format(cm$data[1], "%d/%m/%Y")))
+  ggsave(file.path(saida, "cambio_medio.png"), g,
+         width = 7, height = 4.5, dpi = 150, bg = "white")
+
+  mes_abrev <- c("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez")
+  composicao <- vapply(seq_len(nrow(cm)), function(i) {
+    r <- cm[i, ]
+    n_f <- r$n_meses - r$n_real
+    ult <- mes_abrev[as.integer(format(r$ultimo, "%m"))]
+    if (r$n_meses < 12) {
+      sprintf("jan&ndash;%s pelo Focus (ano incompleto)", ult)
+    } else if (r$n_real == 0) {
+      "12 meses pelo Focus"
+    } else if (n_f == 0) {
+      "12 meses realizados"
+    } else {
+      sprintf("%d %s realizados + %d pelo Focus", r$n_real,
+              if (r$n_real == 1) "m&ecirc;s" else "meses", n_f)
+    }
+  }, "")
+  desvio <- ifelse(abs(cm$teto - cm$piso) < 0.005, fmt(cm$teto),
+                   paste0(fmt(cm$piso), "&ndash;", fmt(cm$teto)))
+  linhas_medio <- sprintf(
+    "<tr><th scope=\"row\">%d%s</th><td>%s</td><td>%s</td><td>%s&ndash;%s</td><td class=\"cmp\">%s</td></tr>",
+    cm$ano, ifelse(cm$n_meses < 12, "*", ""), fmt(cm$mediana), desvio,
+    fmt(cm$minimo), fmt(cm$maximo), composicao)
+
+  sprintf('
+  <h2 style="margin-top:40px"><span class="pt" style="background:%s"></span>C&acirc;mbio m&eacute;dio do ano (aprox.)</h2>
+  <p class="sub">An&aacute;lise adicional. O Focus deixou de coletar o c&acirc;mbio m&eacute;dio anual em 2021; esta &eacute; uma aproxima&ccedil;&atilde;o a partir do Focus mensal.</p>
+  <div class="grade" style="align-items:start">
+    <figure style="border-top-color:%s"><img src="cambio_medio.png" alt="Aproxima&ccedil;&atilde;o do c&acirc;mbio m&eacute;dio anual" loading="lazy"></figure>
+    <div>
+      <div class="tab">
+        <table>
+          <thead><tr><th>Ano</th><th>M&eacute;dia</th><th>Desvio</th><th>Faixa externa</th><th class="cmp">Composi&ccedil;&atilde;o</th></tr></thead>
+          <tbody>
+            %s
+          </tbody>
+        </table>
+      </div>
+      <div class="nota">
+        <p><b>M&eacute;dia:</b> m&eacute;dia simples dos 12 meses. Meses fechados usam a Ptax de venda m&eacute;dia realizada (SGS 3698); os demais, a m&eacute;dia das respostas do Focus mensal (m&eacute;dia da Ptax do m&ecirc;s). Usa a m&eacute;dia, e n&atilde;o a mediana, porque a m&eacute;dia dos meses equivale &agrave; m&eacute;dia das proje&ccedil;&otilde;es anuais de cada institui&ccedil;&atilde;o; o n&uacute;mero de respondentes varia um pouco de m&ecirc;s para m&ecirc;s.</p>
+        <p><b>Desvio:</b> o exato exigiria os microdados do Focus, que s&atilde;o sigilosos. O piso sup&otilde;e desvios mensais independentes; o teto, perfeitamente correlacionados. O verdadeiro tende a ficar perto do teto, usado na faixa escura do gr&aacute;fico.</p>
+        <p><b>Faixa externa:</b> m&eacute;dia dos m&iacute;nimos e dos m&aacute;ximos mensais (faixa clara). A menor e a maior m&eacute;dia anual entre os respondentes ficam dentro dela.</p>
+        %s
+      </div>
+    </div>
+  </div>',
+    cor_medio, cor_medio, paste(linhas_medio, collapse = "\n            "),
+    if (any(cm$n_meses < 12))
+      "<p>* Ano incompleto: o horizonte do Focus mensal ainda n&atilde;o cobre todos os meses.</p>" else "")
+}, error = function(e) {
+  message("Se\u00e7\u00e3o do c\u00e2mbio m\u00e9dio omitida: ", conditionMessage(e))
+  ""
+})
+
 html <- sprintf('<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -85,6 +151,7 @@ html <- sprintf('<!DOCTYPE html>
   .sub { color: var(--mut); margin: 4px 0 24px; }
   .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
   @media (max-width: 480px) { .grade { grid-template-columns: 1fr; } }
+  .grade > * { min-width: 0; }
   figure { margin: 0; border: 1px solid var(--bd); border-top-width: 4px; border-radius: 10px; overflow: hidden; }
   figure img { display: block; width: 100%%; height: auto; }
   h2 { font-size: 1.15rem; margin: 32px 0 8px; }
@@ -94,6 +161,9 @@ html <- sprintf('<!DOCTYPE html>
   th[scope=row], thead th:first-child { text-align: left; }
   .pt { display: inline-block; width: .6em; height: .6em; border-radius: 50%%; margin-right: .5em; vertical-align: .05em; }
   .un { color: var(--mut); font-weight: normal; font-size: .85em; }
+  .nota { color: var(--mut); font-size: .875rem; }
+  .nota p { margin: 10px 0 0; }
+  td.cmp, th.cmp { text-align: left; white-space: normal; color: var(--mut); font-size: .85em; }
   footer { color: var(--mut); font-size: .875rem; margin-top: 32px; }
   a { color: inherit; }
 </style>
@@ -116,7 +186,7 @@ html <- sprintf('<!DOCTYPE html>
       </tbody>
     </table>
   </div>
-
+%s
   <footer>
     <p>Linha: mediana. Faixa escura: mediana &plusmn; 1 desvio-padr&atilde;o. Faixa clara: m&iacute;nimo a m&aacute;ximo das respostas.
     Considera todos os respondentes (base de c&aacute;lculo 0).</p>
@@ -130,7 +200,8 @@ html <- sprintf('<!DOCTYPE html>
   format(data_focus, "%d/%m/%Y"),
   paste(figuras, collapse = "\n    "),
   paste0("<th>", anos, "</th>", collapse = ""),
-  paste(linhas, collapse = "\n        ")
+  paste(linhas, collapse = "\n        "),
+  secao_medio
 )
 
 writeLines(html, file.path(saida, "index.html"))
