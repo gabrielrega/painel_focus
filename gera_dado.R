@@ -1,11 +1,16 @@
-grafico <- function(data, title) {
+# `cor` é opcional: sem ela o gráfico sai em cinza/preto, como no app Shiny.
+grafico <- function(data, title, cor = NULL) {
+
+  faixa <- if (is.null(cor)) "grey20" else cor
+  linha <- if (is.null(cor)) "black" else cor
 
   ggplot(data = data, aes(x = ref, y = mediana)) +
     ggtitle(title) +
-    geom_ribbon(aes(ymin = minimo, ymax = maximo), alpha = 0.2) +
-    geom_ribbon(aes(ymin = onedown, ymax = oneup), alpha = 0.3) +
-    geom_line() +
-    geom_label(aes(label = formatC(mediana, format = "f", digits = 2, decimal.mark = ",")), vjust = -0.5) +
+    geom_ribbon(aes(ymin = minimo, ymax = maximo), fill = faixa, alpha = 0.2) +
+    geom_ribbon(aes(ymin = onedown, ymax = oneup), fill = faixa, alpha = 0.3) +
+    geom_line(colour = linha) +
+    geom_label(aes(label = formatC(mediana, format = "f", digits = 2, decimal.mark = ",")),
+               colour = linha, vjust = -0.5) +
     labs(caption = paste("Focus de", format(data$data[1], "%d/%m/%Y")),
          x = "", y = "")
 

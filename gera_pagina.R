@@ -15,10 +15,10 @@ saida <- "_site"
 dir.create(saida, showWarnings = FALSE)
 
 paineis <- list(
-  list(arquivo = "pib.csv",    id = "pib",    titulo = "PIB",                  unidade = "% a.a."),
-  list(arquivo = "ipca.csv",   id = "ipca",   titulo = "IPCA",                 unidade = "% a.a."),
-  list(arquivo = "cambio.csv", id = "cambio", titulo = "C\u00e2mbio (fim do ano)", unidade = "R$/US$"),
-  list(arquivo = "selic.csv",  id = "selic",  titulo = "Selic (fim do ano)",   unidade = "% a.a.")
+  list(arquivo = "pib.csv",    id = "pib",    titulo = "PIB",                  unidade = "% a.a.", cor = "#1b7f5c"),
+  list(arquivo = "ipca.csv",   id = "ipca",   titulo = "IPCA",                 unidade = "% a.a.", cor = "#c2410c"),
+  list(arquivo = "cambio.csv", id = "cambio", titulo = "C\u00e2mbio (fim do ano)", unidade = "R$/US$", cor = "#1f5fa8"),
+  list(arquivo = "selic.csv",  id = "selic",  titulo = "Selic (fim do ano)",   unidade = "% a.a.", cor = "#7b3fa0")
 )
 
 tema <- theme_minimal(base_size = 13) +
@@ -42,7 +42,7 @@ esc <- function(x) {
 
 dados_paineis <- lapply(paineis, function(p) {
   d <- dados(p$arquivo)
-  g <- grafico(d, p$titulo) + tema + labs(caption = p$unidade)
+  g <- grafico(d, p$titulo, p$cor) + tema + theme(plot.title = element_text(colour = p$cor)) + labs(caption = p$unidade)
   ggsave(file.path(saida, paste0(p$id, ".png")), g,
          width = 7, height = 4.5, dpi = 150, bg = "white")
   d
@@ -58,14 +58,14 @@ linhas <- vapply(seq_along(paineis), function(i) {
     v <- d$mediana[year(d$ref) == a]
     if (length(v)) fmt(v[1]) else "&ndash;"
   }, "")
-  sprintf("<tr><th scope=\"row\">%s <span class=\"un\">%s</span></th>%s</tr>",
-          esc(paineis[[i]]$titulo), esc(paineis[[i]]$unidade),
+  sprintf("<tr><th scope=\"row\"><span class=\"pt\" style=\"background:%s\"></span>%s <span class=\"un\">%s</span></th>%s</tr>",
+          paineis[[i]]$cor, esc(paineis[[i]]$titulo), esc(paineis[[i]]$unidade),
           paste0("<td>", celulas, "</td>", collapse = ""))
 }, "")
 
 figuras <- vapply(paineis, function(p) {
-  sprintf('<figure><img src="%s.png" alt="Expectativas do Focus para %s" loading="lazy"></figure>',
-          p$id, esc(p$titulo))
+  sprintf('<figure style="border-top-color:%s"><img src="%s.png" alt="Expectativas do Focus para %s" loading="lazy"></figure>',
+          p$cor, p$id, esc(p$titulo))
 }, "")
 
 html <- sprintf('<!DOCTYPE html>
@@ -85,13 +85,14 @@ html <- sprintf('<!DOCTYPE html>
   .sub { color: var(--mut); margin: 4px 0 24px; }
   .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
   @media (max-width: 480px) { .grade { grid-template-columns: 1fr; } }
-  figure { margin: 0; border: 1px solid var(--bd); border-radius: 10px; overflow: hidden; }
+  figure { margin: 0; border: 1px solid var(--bd); border-top-width: 4px; border-radius: 10px; overflow: hidden; }
   figure img { display: block; width: 100%%; height: auto; }
   h2 { font-size: 1.15rem; margin: 32px 0 8px; }
   .tab { overflow-x: auto; }
   table { border-collapse: collapse; width: 100%%; font-variant-numeric: tabular-nums; }
   th, td { padding: 8px 10px; border-bottom: 1px solid var(--bd); text-align: right; white-space: nowrap; }
   th[scope=row], thead th:first-child { text-align: left; }
+  .pt { display: inline-block; width: .6em; height: .6em; border-radius: 50%%; margin-right: .5em; vertical-align: .05em; }
   .un { color: var(--mut); font-weight: normal; font-size: .85em; }
   footer { color: var(--mut); font-size: .875rem; margin-top: 32px; }
   a { color: inherit; }
